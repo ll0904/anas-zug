@@ -73,7 +73,12 @@
 <title>Hey Ana – dein Zug nach Leverkusen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://api.transitous.org" crossorigin>
+<!-- Schriften blockieren den Start nicht: Stylesheet wird vorgeladen und
+     erst nach dem Laden aktiviert (display=swap, Fallback-Schriften in
+     --serif/--sans). Der Service Worker cacht sie für den Offline-Start. -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   :root{
@@ -276,18 +281,43 @@
   .source{margin-top:16px;text-align:center;font-size:11.5px;color:#7d6c55;line-height:1.65;font-weight:500}
   .source a{color:#a89377;padding:6px 2px}
 
+  /* ---------- Volunteer-Countdown: Liquid Glass ---------- */
+  .volunteer-countdown{position:relative;z-index:1;margin-top:34px;padding:24px 18px 19px;border-radius:28px;text-align:center;overflow:hidden;background:linear-gradient(145deg,rgba(255,252,244,.27),rgba(255,255,255,.07) 38%,rgba(232,196,145,.15) 72%,rgba(138,90,51,.21));border:1px solid rgba(255,236,205,.52);box-shadow:0 24px 52px rgba(0,0,0,.46),0 4px 14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.72),inset 0 -1px 0 rgba(255,233,196,.26),inset 1px 0 0 rgba(255,255,255,.2),inset -1px 0 0 rgba(138,90,51,.18);backdrop-filter:blur(24px) saturate(1.9) brightness(1.11);-webkit-backdrop-filter:blur(24px) saturate(1.9) brightness(1.11);animation:rise .75s var(--ease) both;animation-delay:.48s}
+  .volunteer-countdown::before{content:"";position:absolute;inset:2px 22px auto 22px;height:42%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.05) 78%,transparent);pointer-events:none;filter:blur(.5px)}
+  .volunteer-countdown::after{content:"";position:absolute;inset:auto 26px 2px 26px;height:1px;border-radius:999px;background:linear-gradient(90deg,transparent,rgba(255,233,196,.55),transparent);pointer-events:none}
+  .vc-label{position:relative;z-index:1;font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.25;color:#f6efe4;text-wrap:balance;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+  .vc-label em{color:var(--gold);font-style:italic;font-weight:500}
+  .vc-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:17px;transition:opacity .6s var(--ease)}
+  .volunteer-countdown.is-done .vc-grid{opacity:.5}
+  .vc-unit{padding:13px 2px 10px;border-radius:18px;background:linear-gradient(160deg,rgba(255,252,244,.23),rgba(255,255,255,.05) 55%,rgba(138,90,51,.17));border:1px solid rgba(255,236,205,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -10px 18px rgba(138,90,51,.15),0 12px 24px rgba(0,0,0,.28);backdrop-filter:blur(10px) saturate(1.5);-webkit-backdrop-filter:blur(10px) saturate(1.5)}
+  .vc-num{display:block;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1;color:#fff8ec;text-shadow:0 2px 14px rgba(232,196,145,.4)}
+  .vc-num.tick{animation:vcTick .45s var(--ease) both}
+  @keyframes vcTick{0%{transform:translateY(-3px);opacity:.45}100%{transform:none;opacity:1}}
+  .vc-unit-label{display:block;margin-top:7px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+  .vc-date{position:relative;z-index:1;margin-top:15px;font-size:13px;font-weight:700;letter-spacing:.05em;color:var(--muted)}
+  @media (max-width:380px){
+    .vc-label{font-size:23px}
+    .vc-num{font-size:26px}
+    .vc-unit-label{font-size:10px;letter-spacing:.06em}
+  }
+
 
   /* ---------- Sprachumschalter: Liquid Glass ---------- */
-  .lang-switch{position:fixed;z-index:60;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,calc((100vw - 480px)/2 + 14px));display:flex;gap:4px;padding:5px;border-radius:999px;background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.07) 46%,rgba(232,196,145,.14));border:1px solid rgba(255,248,236,.42);box-shadow:0 18px 42px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.14),inset 1px 0 0 rgba(255,255,255,.18);backdrop-filter:blur(22px) saturate(1.85) brightness(1.1);-webkit-backdrop-filter:blur(22px) saturate(1.85) brightness(1.1)}
-  .lang-switch::before{content:"";position:absolute;inset:2px 10px auto 10px;height:46%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.05));pointer-events:none;filter:blur(.4px)}
-  .lang-thumb{position:absolute;top:5px;left:5px;width:42px;height:42px;border-radius:50%;background:linear-gradient(150deg,rgba(255,255,255,.5),rgba(255,255,255,.16) 55%,rgba(232,196,145,.28));border:1px solid rgba(255,255,255,.65);box-shadow:0 8px 20px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -6px 12px rgba(255,255,255,.18);backdrop-filter:blur(6px) saturate(1.6);-webkit-backdrop-filter:blur(6px) saturate(1.6);transition:transform .55s var(--spring);pointer-events:none}
-  .lang-switch[data-active="en"] .lang-thumb{transform:translateX(46px)}
-  .lang-switch[data-active="es"] .lang-thumb{transform:translateX(92px)}
-  .lang-btn{position:relative;z-index:1;width:42px;height:42px;min-height:42px;border:0;border-radius:50%;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .35s var(--spring)}
-  .lang-btn .flag{width:32px;height:32px;border-radius:50%;display:block;box-shadow:0 3px 10px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.35);opacity:.72;filter:saturate(.85);transform:scale(.92);transition:all .35s var(--spring)}
-  .lang-btn:hover .flag{opacity:.95;transform:scale(1)}
-  .lang-btn:active{transform:scale(.9)}
-  .lang-btn.on .flag{opacity:1;filter:saturate(1.12);transform:scale(1.1);box-shadow:0 5px 16px rgba(0,0,0,.45),0 0 0 2px rgba(255,248,236,.75),inset 0 0 0 1px rgba(255,255,255,.4)}
+  .lang-switch{position:fixed;z-index:60;top:max(13px,env(safe-area-inset-top,0px));right:max(13px,calc((100vw - 480px)/2 + 13px));display:flex;gap:6px;padding:6px;border-radius:999px;background:linear-gradient(145deg,rgba(255,252,244,.30),rgba(255,255,255,.08) 38%,rgba(232,196,145,.16) 72%,rgba(138,90,51,.20));border:1px solid rgba(255,236,205,.55);box-shadow:0 22px 48px rgba(0,0,0,.48),0 4px 14px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,233,196,.28),inset 1px 0 0 rgba(255,255,255,.22),inset -1px 0 0 rgba(138,90,51,.18);backdrop-filter:blur(24px) saturate(1.9) brightness(1.12);-webkit-backdrop-filter:blur(24px) saturate(1.9) brightness(1.12)}
+  .lang-switch::before{content:"";position:absolute;inset:2px 14px auto 14px;height:44%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.06) 78%,transparent);pointer-events:none;filter:blur(.5px)}
+  .lang-switch::after{content:"";position:absolute;inset:auto 18px 2px 18px;height:1px;border-radius:999px;background:linear-gradient(90deg,transparent,rgba(255,233,196,.55),transparent);pointer-events:none}
+  .lang-thumb{position:absolute;top:6px;left:6px;width:46px;height:46px;border-radius:50%;background:radial-gradient(120% 120% at 30% 22%,rgba(255,255,255,.62),rgba(255,255,255,.16) 52%,rgba(232,196,145,.30) 100%);border:1px solid rgba(255,240,214,.8);box-shadow:0 10px 24px rgba(0,0,0,.34),0 0 18px rgba(232,196,145,.28),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -8px 14px rgba(255,233,196,.22),inset 0 0 0 1px rgba(138,90,51,.14);backdrop-filter:blur(6px) saturate(1.6);-webkit-backdrop-filter:blur(6px) saturate(1.6);transition:transform .55s var(--spring);pointer-events:none}
+  .lang-switch[data-active="en"] .lang-thumb{transform:translateX(52px)}
+  .lang-switch[data-active="es"] .lang-thumb{transform:translateX(104px)}
+  .lang-btn{position:relative;z-index:1;width:46px;height:46px;min-height:46px;border:0;border-radius:50%;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .35s var(--spring);-webkit-tap-highlight-color:transparent}
+  .lang-btn .flag{width:38px;height:38px;border-radius:50%;display:block;overflow:visible;opacity:.66;filter:saturate(.58) brightness(.84) contrast(.96) drop-shadow(0 3px 7px rgba(0,0,0,.42));transform:scale(.94);transition:opacity .35s var(--ease),filter .35s var(--ease),transform .4s var(--spring)}
+  .lang-btn:hover .flag{opacity:.94;filter:saturate(.95) brightness(1) drop-shadow(0 5px 11px rgba(0,0,0,.45));transform:scale(1.03) translateY(-1px)}
+  .lang-btn:active{transform:scale(.92)}
+  .lang-btn:active .flag{transform:scale(.97)}
+  .lang-btn.on .flag{opacity:1;filter:saturate(1.1) brightness(1.04) drop-shadow(0 6px 14px rgba(0,0,0,.48)) drop-shadow(0 0 11px rgba(232,196,145,.5));transform:scale(1.07)}
+  .lang-btn.on:hover .flag{transform:scale(1.1) translateY(-1px)}
+  .lang-btn .flag .flag-ring{transition:opacity .35s var(--ease)}
+  .lang-btn:not(.on) .flag .flag-ring{opacity:.72}
   #pageList,#pageDetail{transition:opacity .22s var(--ease),transform .22s var(--ease),filter .22s var(--ease)}
   body.lang-changing #pageList,body.lang-changing #pageDetail{opacity:.2;transform:translateY(7px);filter:blur(3px)}
   @media (min-width:700px){.lang-switch{right:max(14px,calc((100vw - 540px)/2 + 14px))}}
@@ -388,6 +418,15 @@
   .live-stand{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;font-weight:700;color:var(--faint)}
   .live-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(159,199,168,.16),0 0 12px rgba(159,199,168,.8);animation:livePulse 2.4s ease-in-out infinite}
   .live-stand.plan .live-dot{background:var(--amber);box-shadow:0 0 0 4px rgba(224,164,88,.16),0 0 12px rgba(224,164,88,.8)}
+  .live-stand.offline{color:#eec27f}
+  .live-stand.offline .live-dot{background:var(--amber);box-shadow:0 0 0 4px rgba(224,164,88,.18),0 0 12px rgba(224,164,88,.85);animation:none}
+  /* Offline-Hinweis: letzter gespeicherter Stand, klar gekennzeichnet */
+  .offline-banner{margin:0 0 16px;display:flex;gap:13px;align-items:flex-start;border-radius:20px;padding:15px 17px;background:linear-gradient(150deg,rgba(224,164,88,.22),rgba(138,90,51,.14));border:1px solid rgba(224,164,88,.55);backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25);box-shadow:var(--shadow)}
+  .offline-banner[hidden]{display:none}
+  .offline-banner.show{animation:rise .55s var(--spring) both}
+  .detail .offline-banner{margin:16px 0 0}
+  .offline-banner .banner-icon svg{width:18px;height:18px}
+  .status.offline{color:#eec27f}
   @keyframes livePulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.75}}
   .delay-banner,.transfer-banner{margin-top:18px;display:flex;gap:13px;align-items:flex-start;border-radius:20px;padding:16px 17px;backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25);box-shadow:var(--shadow)}
   .delay-banner[hidden],.transfer-banner[hidden]{display:none}
@@ -446,11 +485,25 @@
 
 <!-- Sprachumschalter: Deutsch / English / Español -->
 <div class="lang-switch" id="langSwitch" data-active="de" role="group" aria-label="Sprache / Language / Idioma">
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="flagSheen" cx=".32" cy=".24" r=".95"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient></defs></svg>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <radialGradient id="flagSheen" cx=".32" cy=".22" r="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".38" stop-color="#fff" stop-opacity=".08"/><stop offset=".68" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#1a0f05" stop-opacity=".26"/></radialGradient>
+    <radialGradient id="flagInner" cx=".5" cy=".5" r=".5"><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset=".92" stop-color="#140b04" stop-opacity=".16"/><stop offset="1" stop-color="#140b04" stop-opacity=".38"/></radialGradient>
+    <linearGradient id="flagGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".55" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="goldRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e3b8"/><stop offset=".28" stop-color="#d9ab63"/><stop offset=".52" stop-color="#9c683c"/><stop offset=".76" stop-color="#e8c491"/><stop offset="1" stop-color="#7c4f27"/></linearGradient>
+    <linearGradient id="deBlack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2b2b"/><stop offset="1" stop-color="#050505"/></linearGradient>
+    <linearGradient id="deRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8262a"/><stop offset="1" stop-color="#b8000c"/></linearGradient>
+    <linearGradient id="deGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd94d"/><stop offset="1" stop-color="#e6a800"/></linearGradient>
+    <linearGradient id="usRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c42b3e"/><stop offset="1" stop-color="#9e1b2e"/></linearGradient>
+    <linearGradient id="usBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#47468a"/><stop offset="1" stop-color="#2b2a57"/></linearGradient>
+    <linearGradient id="ecYellow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe733"/><stop offset="1" stop-color="#f2c400"/></linearGradient>
+    <linearGradient id="ecBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a63c4"/><stop offset="1" stop-color="#023d80"/></linearGradient>
+    <linearGradient id="ecRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f43a30"/><stop offset="1" stop-color="#c40f18"/></linearGradient>
+    <path id="usStar" d="M0-1.15 L.34-.47 L1.09-.36 L.55.16 L.68.93 L0 .58 L-.68.93 L-.55.16 L-1.09-.36 L-.34-.47Z" fill="#fff"/>
+  </defs></svg>
   <span class="lang-thumb" aria-hidden="true"></span>
-  <button class="lang-btn on" type="button" data-lang="de" aria-label="Deutsch" aria-pressed="true" title="Deutsch"><svg class="flag" viewBox="0 0 36 36" aria-hidden="true"><defs><clipPath id="clipDe"><circle cx="18" cy="18" r="18"/></clipPath></defs><g clip-path="url(#clipDe)"><rect width="36" height="12" fill="#151515"/><rect y="12" width="36" height="12" fill="#dd0000"/><rect y="24" width="36" height="12" fill="#ffce00"/><rect width="36" height="36" fill="url(#flagSheen)"/></g></svg></button>
-  <button class="lang-btn" type="button" data-lang="en" aria-label="English" aria-pressed="false" title="English"><svg class="flag" viewBox="0 0 36 36" aria-hidden="true"><defs><clipPath id="clipUs"><circle cx="18" cy="18" r="18"/></clipPath></defs><g clip-path="url(#clipUs)"><rect width="36" height="36" fill="#fff"/><rect y="0.00" width="36" height="2.78" fill="#b22234"/><rect y="5.54" width="36" height="2.78" fill="#b22234"/><rect y="11.08" width="36" height="2.78" fill="#b22234"/><rect y="16.62" width="36" height="2.78" fill="#b22234"/><rect y="22.16" width="36" height="2.78" fill="#b22234"/><rect y="27.70" width="36" height="2.78" fill="#b22234"/><rect y="33.24" width="36" height="2.78" fill="#b22234"/><rect width="19" height="14.6" fill="#3c3b6e"/><circle cx="2.6" cy="2.6" r=".95" fill="#fff"/><circle cx="6.0" cy="2.6" r=".95" fill="#fff"/><circle cx="9.4" cy="2.6" r=".95" fill="#fff"/><circle cx="12.8" cy="2.6" r=".95" fill="#fff"/><circle cx="16.2" cy="2.6" r=".95" fill="#fff"/><circle cx="2.6" cy="5.8" r=".95" fill="#fff"/><circle cx="6.0" cy="5.8" r=".95" fill="#fff"/><circle cx="9.4" cy="5.8" r=".95" fill="#fff"/><circle cx="12.8" cy="5.8" r=".95" fill="#fff"/><circle cx="16.2" cy="5.8" r=".95" fill="#fff"/><circle cx="2.6" cy="9.0" r=".95" fill="#fff"/><circle cx="6.0" cy="9.0" r=".95" fill="#fff"/><circle cx="9.4" cy="9.0" r=".95" fill="#fff"/><circle cx="12.8" cy="9.0" r=".95" fill="#fff"/><circle cx="16.2" cy="9.0" r=".95" fill="#fff"/><circle cx="2.6" cy="12.2" r=".95" fill="#fff"/><circle cx="6.0" cy="12.2" r=".95" fill="#fff"/><circle cx="9.4" cy="12.2" r=".95" fill="#fff"/><circle cx="12.8" cy="12.2" r=".95" fill="#fff"/><circle cx="16.2" cy="12.2" r=".95" fill="#fff"/><rect width="36" height="36" fill="url(#flagSheen)"/></g></svg></button>
-  <button class="lang-btn" type="button" data-lang="es" aria-label="Español" aria-pressed="false" title="Español"><svg class="flag" viewBox="0 0 36 36" aria-hidden="true"><defs><clipPath id="clipEc"><circle cx="18" cy="18" r="18"/></clipPath></defs><g clip-path="url(#clipEc)"><rect width="36" height="18" fill="#ffdd00"/><rect y="18" width="36" height="9" fill="#034ea2"/><rect y="27" width="36" height="9" fill="#ed1c24"/><ellipse cx="18" cy="18" rx="5.4" ry="6.8" fill="#bfe0f2" stroke="#c99700" stroke-width="1.3"/><circle cx="18" cy="14.6" r="1.9" fill="#ffce00" stroke="#c99700" stroke-width=".6"/><path d="M13.4 22.4 16.4 17.6 18.6 20.4 20 18.4 22.6 22.4Z" fill="#1e7a46"/><path d="M13.2 12.6c2-1.8 3.4-2.2 4.8-2.2s2.8.4 4.8 2.2c-1.6-.4-3-.2-4.8.8-1.8-1-3.2-1.2-4.8-.8Z" fill="#5a4632"/><rect width="36" height="36" fill="url(#flagSheen)"/></g></svg></button>
+  <button class="lang-btn on" type="button" data-lang="de" aria-label="Deutsch" aria-pressed="true" title="Deutsch"><svg class="flag" viewBox="0 0 36 36" aria-hidden="true"><defs><clipPath id="clipDe"><circle cx="18" cy="18" r="16.4"/></clipPath></defs><g clip-path="url(#clipDe)"><rect x="1" y="1" width="34" height="11.35" fill="url(#deBlack)"/><rect x="1" y="12.35" width="34" height="11.3" fill="url(#deRed)"/><rect x="1" y="23.65" width="34" height="11.35" fill="url(#deGold)"/><rect x="1" y="12.35" width="34" height=".7" fill="rgba(255,255,255,.22)"/><rect x="1" y="23.65" width="34" height=".7" fill="rgba(255,255,255,.28)"/><rect width="36" height="36" fill="url(#flagSheen)"/><ellipse cx="13.5" cy="9.5" rx="11" ry="6.4" fill="url(#flagGloss)" opacity=".55" transform="rotate(-18 13.5 9.5)"/><circle cx="18" cy="18" r="16.4" fill="url(#flagInner)"/></g><circle class="flag-ring" cx="18" cy="18" r="17.1" fill="none" stroke="url(#goldRing)" stroke-width="1.7"/><circle cx="18" cy="18" r="16.15" fill="none" stroke="rgba(255,248,236,.5)" stroke-width=".55"/><circle cx="18" cy="18" r="17.95" fill="none" stroke="rgba(60,36,16,.55)" stroke-width=".5"/></svg></button>
+  <button class="lang-btn" type="button" data-lang="en" aria-label="English" aria-pressed="false" title="English"><svg class="flag" viewBox="0 0 36 36" aria-hidden="true"><defs><clipPath id="clipUs"><circle cx="18" cy="18" r="16.4"/></clipPath></defs><g clip-path="url(#clipUs)"><rect x="1" y="1.00" width="34" height="2.62" fill="url(#usRed)"/><rect x="1" y="3.62" width="34" height="2.62" fill="#f7f3ea"/><rect x="1" y="6.23" width="34" height="2.62" fill="url(#usRed)"/><rect x="1" y="8.85" width="34" height="2.62" fill="#f7f3ea"/><rect x="1" y="11.46" width="34" height="2.62" fill="url(#usRed)"/><rect x="1" y="14.08" width="34" height="2.62" fill="#f7f3ea"/><rect x="1" y="16.69" width="34" height="2.62" fill="url(#usRed)"/><rect x="1" y="19.30" width="34" height="2.62" fill="#f7f3ea"/><rect x="1" y="21.92" width="34" height="2.62" fill="url(#usRed)"/><rect x="1" y="24.54" width="34" height="2.62" fill="#f7f3ea"/><rect x="1" y="27.15" width="34" height="2.62" fill="url(#usRed)"/><rect x="1" y="29.77" width="34" height="2.62" fill="#f7f3ea"/><rect x="1" y="32.38" width="34" height="2.62" fill="url(#usRed)"/><rect x="1" y="1" width="18.6" height="16.6" fill="url(#usBlue)"/><rect x="1" y="1" width="18.6" height=".8" fill="rgba(255,255,255,.25)"/><use href="#usStar" transform="translate(4.1 4.0) scale(.92)"/><use href="#usStar" transform="translate(6.9 4.0) scale(.92)"/><use href="#usStar" transform="translate(9.8 4.0) scale(.92)"/><use href="#usStar" transform="translate(12.7 4.0) scale(.92)"/><use href="#usStar" transform="translate(15.5 4.0) scale(.92)"/><use href="#usStar" transform="translate(18.4 4.0) scale(.92)"/><use href="#usStar" transform="translate(4.1 6.8) scale(.92)"/><use href="#usStar" transform="translate(6.9 6.8) scale(.92)"/><use href="#usStar" transform="translate(9.8 6.8) scale(.92)"/><use href="#usStar" transform="translate(12.7 6.8) scale(.92)"/><use href="#usStar" transform="translate(15.5 6.8) scale(.92)"/><use href="#usStar" transform="translate(18.4 6.8) scale(.92)"/><use href="#usStar" transform="translate(4.1 9.7) scale(.92)"/><use href="#usStar" transform="translate(6.9 9.7) scale(.92)"/><use href="#usStar" transform="translate(9.8 9.7) scale(.92)"/><use href="#usStar" transform="translate(12.7 9.7) scale(.92)"/><use href="#usStar" transform="translate(15.5 9.7) scale(.92)"/><use href="#usStar" transform="translate(18.4 9.7) scale(.92)"/><use href="#usStar" transform="translate(4.1 12.6) scale(.92)"/><use href="#usStar" transform="translate(6.9 12.6) scale(.92)"/><use href="#usStar" transform="translate(9.8 12.6) scale(.92)"/><use href="#usStar" transform="translate(12.7 12.6) scale(.92)"/><use href="#usStar" transform="translate(15.5 12.6) scale(.92)"/><use href="#usStar" transform="translate(18.4 12.6) scale(.92)"/><use href="#usStar" transform="translate(4.1 15.4) scale(.92)"/><use href="#usStar" transform="translate(6.9 15.4) scale(.92)"/><use href="#usStar" transform="translate(9.8 15.4) scale(.92)"/><use href="#usStar" transform="translate(12.7 15.4) scale(.92)"/><use href="#usStar" transform="translate(15.5 15.4) scale(.92)"/><use href="#usStar" transform="translate(18.4 15.4) scale(.92)"/><rect width="36" height="36" fill="url(#flagSheen)"/><ellipse cx="13.5" cy="9.5" rx="11" ry="6.4" fill="url(#flagGloss)" opacity=".55" transform="rotate(-18 13.5 9.5)"/><circle cx="18" cy="18" r="16.4" fill="url(#flagInner)"/></g><circle class="flag-ring" cx="18" cy="18" r="17.1" fill="none" stroke="url(#goldRing)" stroke-width="1.7"/><circle cx="18" cy="18" r="16.15" fill="none" stroke="rgba(255,248,236,.5)" stroke-width=".55"/><circle cx="18" cy="18" r="17.95" fill="none" stroke="rgba(60,36,16,.55)" stroke-width=".5"/></svg></button>
+  <button class="lang-btn" type="button" data-lang="es" aria-label="Español" aria-pressed="false" title="Español"><svg class="flag" viewBox="0 0 36 36" aria-hidden="true"><defs><clipPath id="clipEc"><circle cx="18" cy="18" r="16.4"/></clipPath></defs><g clip-path="url(#clipEc)"><rect x="1" y="1" width="34" height="17" fill="url(#ecYellow)"/><rect x="1" y="18" width="34" height="8.5" fill="url(#ecBlue)"/><rect x="1" y="26.5" width="34" height="8.5" fill="url(#ecRed)"/><rect x="1" y="18" width="34" height=".7" fill="rgba(255,255,255,.3)"/><rect x="1" y="26.5" width="34" height=".7" fill="rgba(255,255,255,.25)"/><path d="M11.6 25.6c-1.9-2.5-2.4-5.6-1.5-9" fill="none" stroke="#2e7d43" stroke-width="1.15" stroke-linecap="round"/><path d="M24.4 25.6c1.9-2.5 2.4-5.6 1.5-9" fill="none" stroke="#2e7d43" stroke-width="1.15" stroke-linecap="round"/><circle cx="10.6" cy="20.6" r=".95" fill="#3d9a57"/><circle cx="10.9" cy="23.6" r=".95" fill="#2e7d43"/><circle cx="25.4" cy="20.6" r=".95" fill="#3d9a57"/><circle cx="25.1" cy="23.6" r=".95" fill="#2e7d43"/><ellipse cx="18" cy="18.6" rx="5.6" ry="6.9" fill="#a8d4ef" stroke="url(#goldRing)" stroke-width="1.25"/><ellipse cx="18" cy="18.6" rx="4.7" ry="6" fill="none" stroke="rgba(255,248,236,.65)" stroke-width=".45"/><g stroke="#d99a00" stroke-width=".65" stroke-linecap="round"><path d="M18 11.9v1.5M14.9 12.9l.9 1.2M21.1 12.9l-.9 1.2M14.2 15.4h1.5M20.3 15.4h1.5"/></g><circle cx="18" cy="15.4" r="1.85" fill="#ffce00" stroke="#c99700" stroke-width=".55"/><path d="M13.1 23.2 16.7 17.9 18.5 20.3 19.7 18.7 22.9 23.2Z" fill="#1e7a46"/><path d="M15.7 19.4 16.7 17.9 17.7 19.3 16.9 19.9 16.2 19.3Z" fill="#fff"/><path d="M14 24.3c1.6-.9 2.7.7 4.2-.1 1.4-.8 2.4.5 3.8-.1" fill="none" stroke="#0a63c4" stroke-width="1.05" stroke-linecap="round"/><path d="M11.9 12.1c2.2-2.1 4-2.7 6.1-2.7s3.9.6 6.1 2.7c-1.9-.6-3.6-.4-6.1 1-2.5-1.4-4.2-1.6-6.1-1Z" fill="#4a3520"/><circle cx="18" cy="10.6" r=".85" fill="#f2e7d3"/><path d="M13.2 26.2c3.2 1 6.4 1 9.6 0l-.7 1.7c-2.8.8-5.4.8-8.2 0Z" fill="#f6efe4" stroke="#c99700" stroke-width=".5"/><rect width="36" height="36" fill="url(#flagSheen)"/><ellipse cx="13.5" cy="9.5" rx="11" ry="6.4" fill="url(#flagGloss)" opacity=".55" transform="rotate(-18 13.5 9.5)"/><circle cx="18" cy="18" r="16.4" fill="url(#flagInner)"/></g><circle class="flag-ring" cx="18" cy="18" r="17.1" fill="none" stroke="url(#goldRing)" stroke-width="1.7"/><circle cx="18" cy="18" r="16.15" fill="none" stroke="rgba(255,248,236,.5)" stroke-width=".55"/><circle cx="18" cy="18" r="17.95" fill="none" stroke="rgba(60,36,16,.55)" stroke-width=".5"/></svg></button>
 </div>
 <script>
 /* Gespeicherte Sprache sofort am Umschalter zeigen (kein Flackern). */
@@ -528,6 +581,10 @@
     </button>
   </div>
   <p class="status" id="status"></p>
+  <div class="offline-banner" id="offlineBanner" hidden role="status">
+    <span class="banner-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 3.4-2.2"/><path d="M19 12.9a10 10 0 0 0-8.4-3.2"/><circle cx="12" cy="20" r="1" fill="currentColor" stroke="none"/></svg></span>
+    <p class="banner-txt"><b id="offlineBannerTitle"></b><span id="offlineBannerText"></span></p>
+  </div>
   <div id="results"></div>
 </section>
 
@@ -558,6 +615,10 @@
   <h1 id="dTitle">Deine Verbindung, <em>Ana</em></h1>
   <p class="sub" id="dSub"></p>
   <p class="live-stand" id="detailStand"></p>
+  <div class="offline-banner" id="offlineBannerDetail" hidden role="status">
+    <span class="banner-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 3.4-2.2"/><path d="M19 12.9a10 10 0 0 0-8.4-3.2"/><circle cx="12" cy="20" r="1" fill="currentColor" stroke="none"/></svg></span>
+    <p class="banner-txt"><b id="offlineBannerDetailTitle"></b><span id="offlineBannerDetailText"></span></p>
+  </div>
   <section class="notify-card" aria-label="Benachrichtigungen für diese Fahrt" data-i18n-aria="notifySection">
     <span class="notify-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
@@ -652,6 +713,18 @@
   <p class="source" data-i18n-html="sourceDetail">Wetter von <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Fahrplan von <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous</a> · Angaben ohne Gewähr.</p>
 </main>
 
+<!-- Volunteer-Countdown: ganz unten, auf Start- und Detailseite -->
+<section class="volunteer-countdown" id="volunteerCountdown" aria-label="Countdown bis zum Update zur Freiwilligenarbeit am 1. März 2027">
+  <p class="vc-label" id="vcLabel">Update zur Freiwilligenarbeit kommt in …</p>
+  <div class="vc-grid" role="timer" aria-live="off">
+    <div class="vc-unit"><span class="vc-num" id="vcDays">--</span><span class="vc-unit-label" data-i18n="vcDays">Tage</span></div>
+    <div class="vc-unit"><span class="vc-num" id="vcHours">--</span><span class="vc-unit-label" data-i18n="vcHours">Stunden</span></div>
+    <div class="vc-unit"><span class="vc-num" id="vcMinutes">--</span><span class="vc-unit-label" data-i18n="vcMinutes">Minuten</span></div>
+    <div class="vc-unit"><span class="vc-num" id="vcSeconds">--</span><span class="vc-unit-label" data-i18n="vcSeconds">Sekunden</span></div>
+  </div>
+  <p class="vc-date" data-i18n="vcDate">1. März 2027</p>
+</section>
+
 <script>
 (function(){
   "use strict";
@@ -707,6 +780,9 @@
       weatherTitle:"Wetter in Leverkusen-Opladen", weatherLoading:"Wetter wird geladen …",
       tellLeon:"Leon Bescheid geben", musicTitle:"Musik für die Fahrt",
       egg:"bitte geh nicht :(",
+      vcDays:"Tage", vcHours:"Stunden", vcMinutes:"Minuten", vcSeconds:"Sekunden",
+      vcDate:"1. März 2027",
+      vcAria:"Countdown bis zum Update zur Freiwilligenarbeit am 1. März 2027",
       today:"heute", tomorrow:"morgen", leavesSoon:"fährt gleich ab",
       inMin:"in {n} Min", minUnit:"Min", hourUnit:"Std", secUnit:"Sek",
       regionalTrain:"Regionalzug",
@@ -731,6 +807,9 @@
       liveTimes:"Live-Zeiten", timetableTimes:"Fahrplanzeiten",
       statusLoadingLive:"Ab {from} · <b>{day}, ab {time} Uhr</b> · Live-Zeiten werden geladen …",
       statusSearching:"Suche Verbindungen ab <b>{day}, {time} Uhr</b> …",
+      statusOffline:"Ab {from} · <b>{day}, ab {time} Uhr</b> · Offline – letzter Stand {stand} Uhr · frische Zeiten kommen automatisch, sobald du wieder Netz hast",
+      statusCacheLoading:"Ab {from} · <b>{day}, ab {time} Uhr</b> · letzter Stand {stand} Uhr · Live-Zeiten werden geladen …",
+      statusCache:"Ab {from} · <b>{day}, ab {time} Uhr</b> · letzter Stand {stand} Uhr · wird automatisch aktualisiert",
       skeletonAria:"Verbindungen werden geladen",
       errorTitle:"Das hat gerade nicht geklappt",
       errorText:"Die Fahrplandaten lassen sich im Moment nicht laden. Prüf kurz deine Internetverbindung und versuch es noch einmal.",
@@ -796,6 +875,8 @@
       waRueck:"Hey Leon, ich fahre zurück nach Rheine: {trains} um {dep}{day} ab Leverkusen-Opladen, Ankunft {arr} Uhr in Rheine. Meld dich, wenn du kannst.",
       waHin:"Hey Leon, ich nehme den {trains} um {dep}{day} ab Rheine und bin um {arr} Uhr in Leverkusen-Opladen. Bis gleich!",
       standLive:"Live-Zeiten", standPlan:"Planmäßige Zeiten",
+      standOffline:"Offline", standCache:"Letzter Stand",
+      standOfflineExtra:"ich aktualisiere, sobald du wieder Netz hast",
       standText:"{kind} · Stand {time} Uhr · {extra}",
       standAuto:"aktualisiert sich automatisch",
       standReload:"Live-Daten werden automatisch nachgeladen",
@@ -844,6 +925,9 @@
       weatherTitle:"Weather in Leverkusen-Opladen", weatherLoading:"Loading weather …",
       tellLeon:"Tell Leon", musicTitle:"Music for the ride",
       egg:"please don't go :(",
+      vcDays:"Days", vcHours:"Hours", vcMinutes:"Minutes", vcSeconds:"Seconds",
+      vcDate:"1 March 2027",
+      vcAria:"Countdown to the volunteer work update on 1 March 2027",
       today:"today", tomorrow:"tomorrow", leavesSoon:"leaving now",
       inMin:"in {n} min", minUnit:"min", hourUnit:"h", secUnit:"sec",
       regionalTrain:"Regional train",
@@ -868,6 +952,9 @@
       liveTimes:"Live times", timetableTimes:"Timetable times",
       statusLoadingLive:"From {from} · <b>{day}, from {time}</b> · loading live times …",
       statusSearching:"Searching connections from <b>{day}, {time}</b> …",
+      statusOffline:"From {from} · <b>{day}, from {time}</b> · Offline – last update {stand} · fresh times load automatically as soon as you're back online",
+      statusCacheLoading:"From {from} · <b>{day}, from {time}</b> · last update {stand} · loading live times …",
+      statusCache:"From {from} · <b>{day}, from {time}</b> · last update {stand} · updates automatically",
       skeletonAria:"Loading connections",
       errorTitle:"That didn't work just now",
       errorText:"The timetable data can't be loaded at the moment. Check your internet connection and try again.",
@@ -933,6 +1020,8 @@
       waRueck:"Hey Leon, I'm heading back to Rheine: {trains} at {dep}{day} from Leverkusen-Opladen, arriving {arr} in Rheine. Text me when you can.",
       waHin:"Hey Leon, I'm taking the {trains} at {dep}{day} from Rheine and I'll be in Leverkusen-Opladen at {arr}. See you soon!",
       standLive:"Live times", standPlan:"Scheduled times",
+      standOffline:"Offline", standCache:"Last update",
+      standOfflineExtra:"I'll refresh as soon as you're back online",
       standText:"{kind} · as of {time} · {extra}",
       standAuto:"updates automatically",
       standReload:"live data will load automatically",
@@ -981,6 +1070,9 @@
       weatherTitle:"Clima en Leverkusen-Opladen", weatherLoading:"Cargando el clima …",
       tellLeon:"Avisar a Leon", musicTitle:"Música para el viaje",
       egg:"por favor no te vayas :(",
+      vcDays:"Días", vcHours:"Horas", vcMinutes:"Minutos", vcSeconds:"Segundos",
+      vcDate:"1 de marzo de 2027",
+      vcAria:"Cuenta atrás para la actualización del voluntariado el 1 de marzo de 2027",
       today:"hoy", tomorrow:"mañana", leavesSoon:"sale ya",
       inMin:"en {n} min", minUnit:"min", hourUnit:"h", secUnit:"s",
       regionalTrain:"Tren regional",
@@ -1005,6 +1097,9 @@
       liveTimes:"Horarios en vivo", timetableTimes:"Horarios programados",
       statusLoadingLive:"Desde {from} · <b>{day}, desde las {time}</b> · cargando horarios en vivo …",
       statusSearching:"Buscando conexiones desde <b>{day}, {time}</b> …",
+      statusOffline:"Desde {from} · <b>{day}, desde las {time}</b> · Sin conexión – último estado {stand} · los horarios nuevos llegan solos en cuanto vuelva la red",
+      statusCacheLoading:"Desde {from} · <b>{day}, desde las {time}</b> · último estado {stand} · cargando horarios en vivo …",
+      statusCache:"Desde {from} · <b>{day}, desde las {time}</b> · último estado {stand} · se actualiza solo",
       skeletonAria:"Cargando conexiones",
       errorTitle:"Eso no funcionó ahora",
       errorText:"Los datos de horarios no se pueden cargar en este momento. Revisa tu conexión a internet e inténtalo de nuevo.",
@@ -1070,6 +1165,8 @@
       waRueck:"Hola Leon, vuelvo a Rheine: {trains} a las {dep}{day} desde Leverkusen-Opladen, llegada {arr} a Rheine. Escríbeme cuando puedas.",
       waHin:"Hola Leon, tomo el {trains} a las {dep}{day} desde Rheine y llego a las {arr} a Leverkusen-Opladen. ¡Nos vemos pronto!",
       standLive:"Horarios en vivo", standPlan:"Horarios programados",
+      standOffline:"Sin conexión", standCache:"Último estado",
+      standOfflineExtra:"actualizo en cuanto vuelva la red",
       standText:"{kind} · estado {time} · {extra}",
       standAuto:"se actualiza solo",
       standReload:"los datos en vivo se cargan automáticamente",
@@ -1136,6 +1233,9 @@
   var loading = false;
   var aborter = null;
   var liveMode = false;    // true once real API data is on screen
+  var cachedMode = false;  // true: angezeigte Verbindungen sind der gespeicherte letzte Stand
+  var offlineMode = !navigator.onLine; // kein Netz (Browser-Signal + Fetch-Fehler)
+  var offlineVariant = null; // Zufalls-Variante des Offline-Hinweises, pro Offline-Phase fest
   var searchSeq = 0;       // guards against out-of-order responses
   var lastStandAt = null;  // Zeitpunkt der letzten erfolgreichen Live-Abfrage
   var lastAutoAt = 0;      // letztes Auto-Update (für Sichtbarkeits-Check)
@@ -1377,6 +1477,208 @@
     return out;
   }
 
+  /* ---------- Offline: letzter Stand + schneller Start ----------
+     Die zuletzt geladenen Live-Verbindungen und die gewählte
+     Detailverbindung werden lokal gespeichert (localStorage). Beim
+     Start erscheinen sie sofort (schnellerer Start), frische Daten
+     ersetzen sie danach. Ohne Netz bleibt der letzte Stand sichtbar,
+     klar als „Offline – letzter Stand HH:MM Uhr“ gekennzeichnet –
+     mit Zufalls-Varianten in allen drei Sprachen. Sobald das Netz
+     zurück ist, lädt die App automatisch frische Zeiten. */
+  var OFFLINE_KEY = "ana-offline-v1";
+  function serializeIt(it){
+    var legs = JSON.parse(JSON.stringify(it.legs || []));
+    legs.forEach(function(leg){ delete leg.legGeometry; delete leg.steps; });
+    return {id:it.id, legs:legs,
+      dep:it.dep.toISOString(), arr:it.arr.toISOString(),
+      schedDep:(it.schedDep||it.dep).toISOString(),
+      schedArr:(it.schedArr||it.arr).toISOString(),
+      durationMin:it.durationMin, transfers:it.transfers,
+      cancelled:!!it.cancelled, depDelay:it.depDelay||0,
+      arrDelay:it.arrDelay||0, realtime:!!it.realtime,
+      fromTrack:it.fromTrack||"", fromTrackSched:it.fromTrackSched||"",
+      toTrack:it.toTrack||"", toTrackSched:it.toTrackSched||""};
+  }
+  function reviveIt(raw){
+    if(!raw || !Array.isArray(raw.legs) || !raw.legs.length) return null;
+    var dep = new Date(raw.dep), arr = new Date(raw.arr);
+    if(isNaN(dep) || isNaN(arr)) return null;
+    return {id:raw.id, legs:raw.legs,
+      transit:raw.legs.filter(function(l){ return l.mode!=="WALK"; }),
+      dep:dep, arr:arr,
+      schedDep:new Date(raw.schedDep||raw.dep),
+      schedArr:new Date(raw.schedArr||raw.arr),
+      durationMin:raw.durationMin, transfers:raw.transfers,
+      cancelled:!!raw.cancelled, depDelay:raw.depDelay||0,
+      arrDelay:raw.arrDelay||0, realtime:!!raw.realtime,
+      fromTrack:raw.fromTrack||"", fromTrackSched:raw.fromTrackSched||"",
+      toTrack:raw.toTrack||"", toTrackSched:raw.toTrackSched||""};
+  }
+  // Ein Speicherplatz pro Richtung, damit Hin- und Rückweg offline da sind.
+  function readOfflineStore(){
+    try{
+      var raw = JSON.parse(localStorage.getItem(OFFLINE_KEY)||"null");
+      if(!raw) return {v:2, slots:{}};
+      if(raw.v===2 && raw.slots) return raw;
+      if(raw.v===1 && raw.direction){ // altes Format übernehmen
+        var migrated = {v:2, slots:{}};
+        migrated.slots[raw.direction] = raw;
+        return migrated;
+      }
+    }catch(e){}
+    return {v:2, slots:{}};
+  }
+  function saveOfflineCache(){
+    try{
+      var store = readOfflineStore();
+      var existing = store.slots[direction] || null;
+      var payload = null;
+      if(liveMode && itineraries.length){
+        payload = {v:1, savedAt:(lastStandAt||new Date()).toISOString(), direction:direction,
+          requestedAt:requestedAt ? requestedAt.toISOString() : null,
+          bestId:bestId,
+          itineraries:itineraries.slice(0,12).map(serializeIt),
+          selected:selected ? serializeIt(selected) : null};
+      } else if(existing && existing.direction===direction){
+        // Nur die gewählte Verbindung pflegen, Live-Stand behalten.
+        payload = existing;
+        payload.selected = selected ? serializeIt(selected) : null;
+      } else if(selected){
+        payload = {v:1, savedAt:(lastStandAt||new Date()).toISOString(),
+          direction:direction,
+          requestedAt:requestedAt ? requestedAt.toISOString() : null,
+          bestId:bestId,
+          itineraries:itineraries.slice(0,12).map(serializeIt),
+          selected:serializeIt(selected)};
+      }
+      if(payload){
+        store.slots[direction] = payload;
+        localStorage.setItem(OFFLINE_KEY, JSON.stringify(store));
+      }
+    }catch(e){}
+  }
+  function loadOfflineCache(dir){
+    try{
+      var raw = readOfflineStore().slots[dir || direction] || null;
+      if(!raw || !raw.savedAt) return null;
+      var savedAt = new Date(raw.savedAt);
+      // Älter als ein Tag: zu alt, um ihn noch zu zeigen.
+      if(isNaN(savedAt) || Date.now()-savedAt.getTime() > 24*3600000) return null;
+      return {savedAt:savedAt,
+        direction:raw.direction==="rueck" ? "rueck" : "hin",
+        requestedAt:raw.requestedAt ? new Date(raw.requestedAt) : null,
+        bestId:raw.bestId || null,
+        itineraries:(raw.itineraries||[]).map(reviveIt).filter(Boolean),
+        selected:raw.selected ? reviveIt(raw.selected) : null};
+    }catch(e){ return null; }
+  }
+  // Gespeicherte Verbindungen nur zeigen, wenn sie zur Richtung und
+  // ungefähr zur gesuchten Zeit passen (keine Züge von gestern).
+  function usableCachedList(cache, when){
+    if(!cache || cache.direction!==direction || !cache.itineraries.length) return null;
+    if(when.getTime() < Date.now()-3600000) return null; // historische Suche
+    var floor = when.getTime()-60000;
+    if(Math.abs(when.getTime()-Date.now()) < 3600000){
+      floor = Math.max(floor, Date.now()-20*60000);
+    }
+    var list = cache.itineraries.filter(function(i){
+      return i.dep.getTime() >= floor;
+    });
+    return list.length ? list : null;
+  }
+  var OFFLINE_TEXTS = {
+    de:[
+      {title:"Offline – letzter Stand {stand} Uhr",
+       text:"Gerade kein Netz, Ana. Ich zeige dir die zuletzt geladenen Verbindungen und aktualisiere automatisch, sobald du wieder Empfang hast."},
+      {title:"Kein Netz, Ana",
+       text:"Offline – letzter Stand {stand} Uhr. Deine Verbindung bleibt hier gespeichert, versprochen."},
+      {title:"Offline unterwegs",
+       text:"Letzter Stand {stand} Uhr – sobald das Netz zurück ist, lade ich frische Zeiten nach."},
+      {title:"Gerade offline, mein Schatz",
+       text:"Letzter Stand {stand} Uhr. Ich passe weiter auf deine Verbindung auf und aktualisiere, sobald es Neues gibt."}
+    ],
+    en:[
+      {title:"Offline – last update {stand}",
+       text:"No connection right now, Ana. These are the last loaded trains – I'll refresh automatically as soon as you're back online."},
+      {title:"No signal, Ana",
+       text:"Offline – last update {stand}. Your train stays saved here, promise."},
+      {title:"Offline on the go",
+       text:"Last update {stand} – fresh times load as soon as the network is back."},
+      {title:"Offline right now, my love",
+       text:"Last update {stand}. I'm still watching your train and will update the moment there's news."}
+    ],
+    es:[
+      {title:"Sin conexión – último estado {stand}",
+       text:"Ahora mismo no hay red, Ana. Te muestro los últimos trenes cargados y actualizo solo en cuanto vuelva la señal."},
+      {title:"Sin señal, Ana",
+       text:"Sin conexión – último estado {stand}. Tu tren queda guardado aquí, prometido."},
+      {title:"Sin conexión en el camino",
+       text:"Último estado {stand} – los horarios nuevos llegan en cuanto vuelva la red."},
+      {title:"Sin conexión, mi amor",
+       text:"Último estado {stand}. Sigo cuidando tu tren y actualizo en cuanto haya novedades."}
+    ]
+  };
+  var OFFLINE_TEXTS_NOCACHE = {
+    de:[
+      {title:"Offline, Ana",
+       text:"Gerade kein Netz – ich zeige dir die planmäßigen RE-7-Zeiten und lade Live-Daten nach, sobald du wieder Empfang hast."},
+      {title:"Kein Netz gerade",
+       text:"Offline unterwegs: Die planmäßigen Zeiten stehen hier, Live-Zeiten kommen automatisch zurück."}
+    ],
+    en:[
+      {title:"Offline, Ana",
+       text:"No connection right now – here are the scheduled RE 7 times, live data loads as soon as you're back online."},
+      {title:"No signal right now",
+       text:"Offline on the go: scheduled times are here, live times come back automatically."}
+    ],
+    es:[
+      {title:"Sin conexión, Ana",
+       text:"Ahora mismo no hay red – te muestro los horarios programados del RE 7 y cargo los datos en vivo en cuanto vuelva la señal."},
+      {title:"Sin señal ahora",
+       text:"Sin conexión en el camino: aquí están los horarios programados, los datos en vivo vuelven solos."}
+    ]
+  };
+  function setOffline(on){
+    if(on && !offlineMode) offlineVariant = null; // neue Offline-Phase, neuer Text
+    offlineMode = !!on;
+    updateOfflineUi();
+  }
+  function updateOfflineUi(){
+    var content = null;
+    if(offlineMode){
+      var hasStand = !!(lastStandAt && (liveMode || cachedMode));
+      var pool = (hasStand ? OFFLINE_TEXTS : OFFLINE_TEXTS_NOCACHE)[lang] ||
+                 (hasStand ? OFFLINE_TEXTS : OFFLINE_TEXTS_NOCACHE).de;
+      if(offlineVariant === null){
+        offlineVariant = Math.floor(Math.random()*pool.length);
+      }
+      var entry = pool[offlineVariant % pool.length];
+      var stand = lastStandAt ? fmtTime(lastStandAt) : "";
+      content = {title:entry.title.split("{stand}").join(stand),
+                 text:entry.text.split("{stand}").join(stand)};
+    }
+    [["offlineBanner","offlineBannerTitle","offlineBannerText"],
+     ["offlineBannerDetail","offlineBannerDetailTitle","offlineBannerDetailText"]]
+    .forEach(function(ids){
+      var box = document.getElementById(ids[0]);
+      if(!box) return;
+      if(content){
+        document.getElementById(ids[1]).textContent = content.title;
+        document.getElementById(ids[2]).textContent = content.text;
+        if(box.hidden){
+          box.hidden = false;
+          box.classList.remove("show");
+          void box.offsetWidth;
+          box.classList.add("show");
+        }
+      } else {
+        box.hidden = true;
+        box.classList.remove("show");
+      }
+    });
+    statusEl.classList.toggle("offline", !!content);
+  }
+
   /* ---------- rendering ---------- */
   function trackText(track, sched){
     if(!track) return "";
@@ -1525,18 +1827,22 @@
     if(later) later.addEventListener("click", loadLater);
   }
   function setStatus(){
+    updateOfflineUi();
     if(!requestedAt) { statusEl.textContent=""; return; }
     var anyRt = itineraries.some(function(i){return i.realtime;});
-    if(!liveMode){
-      statusEl.innerHTML = t("statusPlan",{from:fromName(direction),
-        day:esc(dayLabel(requestedAt)), time:fmtTime(requestedAt),
-        stand:fmtTime(lastStandAt || new Date())});
-      return;
-    }
-    statusEl.innerHTML = t("statusLive",{from:fromName(direction),
+    var vars = {from:fromName(direction),
       day:esc(dayLabel(requestedAt)), time:fmtTime(requestedAt),
       kind:anyRt ? t("liveTimes") : t("timetableTimes"),
-      stand:fmtTime(lastStandAt || new Date())});
+      stand:fmtTime(lastStandAt || new Date())};
+    if(offlineMode && lastStandAt && (liveMode || cachedMode)){
+      statusEl.innerHTML = t("statusOffline", vars);
+    } else if(cachedMode){
+      statusEl.innerHTML = t(loading ? "statusCacheLoading" : "statusCache", vars);
+    } else if(!liveMode){
+      statusEl.innerHTML = t("statusPlan", vars);
+    } else {
+      statusEl.innerHTML = t("statusLive", vars);
+    }
   }
   function skeleton(){
     resultsEl.innerHTML = '<div class="skeleton" aria-label="'+t("skeletonAria")+'">'+
@@ -1586,17 +1892,43 @@
     cta.disabled = true;
     cta.textContent = t("ctaLoading");
     refreshBtn.classList.add("spinning");
-    // Show the next scheduled RE 7 right away; live data replaces it
-    // as soon as it arrives, so Ana never stares at an error or spinner.
+    // Schneller Start: zuerst der gespeicherte letzte Stand (falls er
+    // zur Suche passt), sonst die planmäßigen RE-7-Zeiten. Live-Daten
+    // ersetzen beides, sobald sie da sind – Ana starrt nie auf einen
+    // Spinner, und ohne Netz bleibt der letzte Stand stehen.
     liveMode = false;
-    itineraries = planJourneys(requestedAt, 6, direction);
-    pickBest(itineraries);
-    if(itineraries.length){
+    var cache = loadOfflineCache();
+    var cachedList = usableCachedList(cache, requestedAt);
+    if(!cachedList && selected && cache && cache.direction===direction &&
+       cache.itineraries.some(function(i){ return i.id===selected.id; })){
+      // Ana sitzt schon im Zug: gespeicherter Stand bleibt maßgeblich,
+      // auch wenn ihre Abfahrt schon vorbei ist.
+      cachedList = cache.itineraries;
+    }
+    if(cachedList){
+      cachedMode = true;
+      lastStandAt = cache.savedAt;
+      itineraries = cachedList;
+      if(cache.bestId && cachedList.some(function(i){ return i.id===cache.bestId; })){
+        bestId = cache.bestId;
+      } else {
+        pickBest(itineraries);
+      }
       render();
-      statusEl.innerHTML = t("statusLoadingLive",{from:fromName(direction),day:esc(dayLabel(requestedAt)),time:fmtTime(requestedAt)});
+      setStatus();
     } else {
-      skeleton();
-      statusEl.innerHTML = t("statusSearching",{day:esc(dayLabel(requestedAt)),time:fmtTime(requestedAt)});
+      cachedMode = false;
+      itineraries = planJourneys(requestedAt, 6, direction);
+      pickBest(itineraries);
+      if(itineraries.length){
+        render();
+        statusEl.innerHTML = t("statusLoadingLive",{from:fromName(direction),day:esc(dayLabel(requestedAt)),time:fmtTime(requestedAt)});
+        updateOfflineUi();
+      } else {
+        skeleton();
+        statusEl.innerHTML = t("statusSearching",{day:esc(dayLabel(requestedAt)),time:fmtTime(requestedAt)});
+        updateOfflineUi();
+      }
     }
     fetchJourneys(requestedAt, 6, seq, direction).then(function(list){
       if(seq !== searchSeq) return;
@@ -1605,6 +1937,7 @@
       list = list.filter(function(i){ return i.dep.getTime()>=floor; });
       if(list.length){
         liveMode = true;
+        cachedMode = false;
         lastStandAt = new Date();
         itineraries = list;
         pickBest(list);
@@ -1628,16 +1961,25 @@
             updateDetailStand();
           }
         }
+        // Frischer Stand: für Offline + schnellen Start speichern,
+        // Offline-Hinweis ausblenden (Netz ist offensichtlich da).
+        saveOfflineCache();
+        setOffline(false);
+        if(selected) updateDetailStand();
       }
       setStatus();
     }).catch(function(err){
       if(seq !== searchSeq) return;
+      if(!navigator.onLine) setOffline(true);
       if(itineraries.length){
-        // Live API unreachable: keep the scheduled times, say so plainly.
+        // Kein Netz / API nicht erreichbar: letzter gespeicherter Stand
+        // bzw. planmäßige Zeiten bleiben stehen, klar gekennzeichnet.
         setStatus();
+        if(selected) updateDetailStand();
       } else {
         showError();
         statusEl.textContent = "";
+        updateOfflineUi();
       }
     }).then(function(){
       if(seq !== searchSeq) return;
@@ -1645,13 +1987,14 @@
       cta.disabled = false;
       cta.textContent = t("cta");
       refreshBtn.classList.remove("spinning");
+      if(cachedMode) setStatus(); // „wird geladen“ -> ehrlicher letzter Stand
     });
   }
   function loadLater(){
     var btn = document.getElementById("later");
     if(!btn || btn.disabled || !itineraries.length) return;
     var lastDep = itineraries[itineraries.length-1].dep;
-    if(!liveMode){
+    if(!liveMode && !cachedMode){
       var more = planJourneys(new Date(lastDep.getTime()+60000), 6, direction);
       if(more.length){
         itineraries = itineraries.concat(more).sort(function(a,b){return a.dep-b.dep;});
@@ -1668,6 +2011,9 @@
     btn.textContent = t("laterLoading");
     fetchJourneys(new Date(lastDep.getTime()+60000), 6, searchSeq, direction).then(function(list){
       lastStandAt = new Date();
+      liveMode = true;
+      cachedMode = false;
+      setOffline(false);
       var known = {};
       itineraries.forEach(function(i){ known[i.id]=true; });
       var fresh = list.filter(function(i){ return !known[i.id] && i.dep>lastDep; });
@@ -1677,10 +2023,14 @@
         setStatus();
       } else {
         btn.textContent = t("laterNone");
+        setStatus();
       }
+      saveOfflineCache();
     }).catch(function(){
+      if(!navigator.onLine) setOffline(true);
       btn.disabled = false;
       btn.textContent = t("later");
+      setStatus();
     }).then(function(){ laterLoading = false; });
   }
 
@@ -1727,7 +2077,7 @@
     var host = window.location.hostname || "";
     if(host === "muse.ai" || /\.muse\.ai$/.test(host) ||
        window.location.pathname.indexOf("/spaces/") >= 0){
-      return "data:application/javascript;base64,LyogSGV5IEFuYSDigJMgU2VydmljZSBXb3JrZXIgZsO8ciBCZW5hY2hyaWNodGlndW5nZW4uCiAgIERpZXNlIERhdGVpIG11c3MgbmViZW4gZGVyIGluZGV4Lmh0bWwgbGllZ2VuIChnbGVpY2hlcyBWZXJ6ZWljaG5pcywKICAgei4gQi4genVzYW1tZW4gYXVmIEdpdEh1YiBQYWdlcyBob2NobGFkZW4pLgogICBFcyBnaWJ0IGtlaW5lbiBQdXNoLVNlcnZlcjogRGllIE1lbGR1bmdlbiBlcnpldWd0IGRpZSBsYXVmZW5kZSBBcHAKICAgc2VsYnN0IChvZmZlbiBvZGVyIGltIEhpbnRlcmdydW5kKSB1bmQgemVpZ3Qgc2llIMO8YmVyIGRpZXNlCiAgIFJlZ2lzdHJhdGlvbiBhbi4gS29tcGxldHQgZ2VzY2hsb3NzZW4ga2FubiBkaWUgQXBwIG5pY2h0cyBzY2hpY2tlbi4KICAgRWluIEtsaWNrIGF1ZiBlaW5lIE1lbGR1bmcgYnJpbmd0IGRpZSBBcHAgd2llZGVyIG5hY2ggdm9ybmUuICovCiJ1c2Ugc3RyaWN0IjsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiaW5zdGFsbCIsIGZ1bmN0aW9uKGV2ZW50KXsKICBzZWxmLnNraXBXYWl0aW5nKCk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIGZ1bmN0aW9uKGV2ZW50KXsKICBldmVudC53YWl0VW50aWwoc2VsZi5jbGllbnRzLmNsYWltKCkpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigibm90aWZpY2F0aW9uY2xpY2siLCBmdW5jdGlvbihldmVudCl7CiAgZXZlbnQubm90aWZpY2F0aW9uLmNsb3NlKCk7CiAgdmFyIHRhcmdldCA9IChldmVudC5ub3RpZmljYXRpb24uZGF0YSAmJiBldmVudC5ub3RpZmljYXRpb24uZGF0YS51cmwpIHx8CiAgICBzZWxmLnJlZ2lzdHJhdGlvbi5zY29wZTsKICBldmVudC53YWl0VW50aWwoCiAgICBzZWxmLmNsaWVudHMubWF0Y2hBbGwoe3R5cGU6ICJ3aW5kb3ciLCBpbmNsdWRlVW5jb250cm9sbGVkOiB0cnVlfSkKICAgICAgLnRoZW4oZnVuY3Rpb24oY2xpZW50TGlzdCl7CiAgICAgICAgZm9yKHZhciBpID0gMDsgaSA8IGNsaWVudExpc3QubGVuZ3RoOyBpKyspewogICAgICAgICAgdmFyIGNsaWVudCA9IGNsaWVudExpc3RbaV07CiAgICAgICAgICBpZigiZm9jdXMiIGluIGNsaWVudCl7CiAgICAgICAgICAgIGlmKGNsaWVudC51cmwgIT09IHRhcmdldCAmJiAibmF2aWdhdGUiIGluIGNsaWVudCl7CiAgICAgICAgICAgICAgcmV0dXJuIGNsaWVudC5uYXZpZ2F0ZSh0YXJnZXQpLnRoZW4oZnVuY3Rpb24oYyl7CiAgICAgICAgICAgICAgICByZXR1cm4gKGMgfHwgY2xpZW50KS5mb2N1cygpOwogICAgICAgICAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uKCl7IHJldHVybiBjbGllbnQuZm9jdXMoKTsgfSk7CiAgICAgICAgICAgIH0KICAgICAgICAgICAgcmV0dXJuIGNsaWVudC5mb2N1cygpOwogICAgICAgICAgfQogICAgICAgIH0KICAgICAgICBpZihzZWxmLmNsaWVudHMub3BlbldpbmRvdyl7CiAgICAgICAgICByZXR1cm4gc2VsZi5jbGllbnRzLm9wZW5XaW5kb3codGFyZ2V0KTsKICAgICAgICB9CiAgICAgIH0pCiAgKTsKfSk7Cg==";
+      return "data:application/javascript;base64,LyogSGV5IEFuYSDigJMgU2VydmljZSBXb3JrZXI6IE9mZmxpbmUtTW9kdXMsIHNjaG5lbGxlcmVyIFN0YXJ0LAogICBCZW5hY2hyaWNodGlndW5nZW4uCiAgIERpZXNlIERhdGVpIG11c3MgbmViZW4gZGVyIGluZGV4Lmh0bWwgbGllZ2VuIChnbGVpY2hlcyBWZXJ6ZWljaG5pcywKICAgei4gQi4genVzYW1tZW4gYXVmIEdpdEh1YiBQYWdlcyBob2NobGFkZW4pLgogICAtIEJlaW0gZXJzdGVuIEJlc3VjaCB3aXJkIGRpZSBBcHAtU2hlbGwgKGluZGV4Lmh0bWwsIE1hbmlmZXN0LAogICAgIEljb25zLCBQb2xhcm9pZCkgaW4gZGVuIENhY2hlIGdlbGVndC4KICAgLSBEYW5hY2ggc3RhcnRldCBkaWUgQXBwIHNvZm9ydCBhdXMgZGVtIENhY2hlIChDYWNoZS1maXJzdCk7CiAgICAgaW0gSGludGVyZ3J1bmQgd2lyZCBwZXIgU3RhbGUtd2hpbGUtcmV2YWxpZGF0ZSBkaWUgZnJpc2NoZQogICAgIFZlcnNpb24gZ2VsYWRlbiB1bmQgYmVpbSBuw6RjaHN0ZW4gU3RhcnQgYWt0aXYuCiAgIC0gU2NocmlmdGVuIHdlcmRlbiBlYmVuZmFsbHMgZ2VjYWNodCwgZGFtaXQgZGllIEFwcCBvZmZsaW5lCiAgICAgZ2VuYXVzbyBhdXNzaWVodC4KICAgLSBGYWhycGxhbi0vV2V0dGVyLUFQSXMgbGF1ZmVuIGltbWVyIMO8YmVycyBOZXR6OyBkaWUgenVsZXR6dAogICAgIGdlbGFkZW5lbiBWZXJiaW5kdW5nZW4gc3BlaWNoZXJ0IGRpZSBBcHAgc2VsYnN0IGxva2FsIHVuZAogICAgIHplaWd0IHNpZSBvZmZsaW5lIGFscyDigJ5sZXR6dGVyIFN0YW5k4oCcIGFuLgogICAtIEVzIGdpYnQga2VpbmVuIFB1c2gtU2VydmVyOiBCZW5hY2hyaWNodGlndW5nZW4gZXJ6ZXVndCBkaWUKICAgICBsYXVmZW5kZSBBcHAgc2VsYnN0IChvZmZlbiBvZGVyIGltIEhpbnRlcmdydW5kKSB1bmQgemVpZ3Qgc2llCiAgICAgw7xiZXIgZGllc2UgUmVnaXN0cmF0aW9uIGFuLiBLb21wbGV0dCBnZXNjaGxvc3NlbiBrYW5uIGRpZSBBcHAKICAgICBuaWNodHMgc2NoaWNrZW4uIEVpbiBLbGljayBicmluZ3QgZGllIEFwcCB3aWVkZXIgbmFjaCB2b3JuZS4gKi8KInVzZSBzdHJpY3QiOwoKdmFyIENBQ0hFX1ZFUlNJT04gPSAidjIiOwp2YXIgU0hFTExfQ0FDSEUgPSAiaGV5LWFuYS1zaGVsbC0iICsgQ0FDSEVfVkVSU0lPTjsKdmFyIFJVTlRJTUVfQ0FDSEUgPSAiaGV5LWFuYS1ydW50aW1lLSIgKyBDQUNIRV9WRVJTSU9OOwp2YXIgQ1VSUkVOVF9DQUNIRVMgPSBbU0hFTExfQ0FDSEUsIFJVTlRJTUVfQ0FDSEVdOwoKLyogQmFzaXMtVmVyemVpY2huaXMgZGVyIEFwcC4gQXVmIEdpdEh1YiBQYWdlcyBsaWVndCBzdy5qcyBuZWJlbiBkZXIKICAgaW5kZXguaHRtbDsgaW4gZGVyIE11c2UtVm9yc2NoYXUgbGllZ3QgZGllc2VsYmUgRGF0ZWkgdW50ZXIKICAgYXNzZXRzLyDigJMgZGFubiBpc3QgZGllIEFwcCBlaW5lIEViZW5lIGjDtmhlci4gKi8KdmFyIEJBU0UgPSBzZWxmLmxvY2F0aW9uLmhyZWYucmVwbGFjZSgvc3dcLmpzKD86XD8uKik/JC8sICIiKTsKaWYoL1wvYXNzZXRzXC8kLy50ZXN0KEJBU0UpKSBCQVNFID0gQkFTRS5yZXBsYWNlKC9hc3NldHNcLyQvLCAiIik7CnZhciBJTkRFWF9VUkwgPSBCQVNFICsgImluZGV4Lmh0bWwiOwp2YXIgU0hFTExfVVJMUyA9IFsKICBJTkRFWF9VUkwsCiAgQkFTRSArICJhc3NldHMvbWFuaWZlc3Qud2VibWFuaWZlc3QiLAogIEJBU0UgKyAiYXNzZXRzL2ljb24tMTkyLnBuZyIsCiAgQkFTRSArICJhc3NldHMvaWNvbi01MTIucG5nIiwKICBCQVNFICsgImFzc2V0cy9pY29uLW1hc2thYmxlLTUxMi5wbmciLAogIEJBU0UgKyAiYXNzZXRzL2FwcGxlLXRvdWNoLWljb24ucG5nIiwKICBCQVNFICsgImFzc2V0cy9mYXZpY29uLTMyLnBuZyIsCiAgQkFTRSArICJhc3NldHMvcG9sYXJvaWQuanBnIgpdOwoKLyogTGl2ZS1EYXRlbiBuaWUgYXVzIGRlbSBDYWNoZTogRGllIEFwcCBrZW5uemVpY2huZXQgaWhyZW4gbGV0enRlbgogICBTdGFuZCBzZWxic3QsIGRlciBTZXJ2aWNlIFdvcmtlciBtaXNjaHQgc2ljaCBuaWNodCBlaW4uICovCnZhciBORVRXT1JLX09OTFlfSE9TVFMgPSBbCiAgImFwaS50cmFuc2l0b3VzLm9yZyIsCiAgImFwaS5vcGVuLW1ldGVvLmNvbSIsCiAgImFwaS5icmlnaHRza3kuZGV2IgpdOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgZnVuY3Rpb24oZXZlbnQpewogIGV2ZW50LndhaXRVbnRpbCgKICAgIGNhY2hlcy5vcGVuKFNIRUxMX0NBQ0hFKS50aGVuKGZ1bmN0aW9uKGNhY2hlKXsKICAgICAgLy8gRWluemVsbiBjYWNoZW4sIGRhbWl0IGVpbmUgZmVobGVuZGUgRGF0ZWkgbmljaHQgYWxsZXMga2lwcHQuCiAgICAgIC8vIGNhY2hlOiJyZWxvYWQiIHVtZ2VodCBkZW4gSFRUUC1DYWNoZSwgZGFtaXQgd2lya2xpY2ggZGllCiAgICAgIC8vIGFrdHVlbGxlIFZlcnNpb24gaW4gZGVyIFNoZWxsIGxhbmRldC4KICAgICAgcmV0dXJuIFByb21pc2UuYWxsKFNIRUxMX1VSTFMubWFwKGZ1bmN0aW9uKHVybCl7CiAgICAgICAgcmV0dXJuIGNhY2hlLmFkZChuZXcgUmVxdWVzdCh1cmwsIHtjYWNoZTogInJlbG9hZCJ9KSkKICAgICAgICAgIC5jYXRjaChmdW5jdGlvbigpe30pOwogICAgICB9KSk7CiAgICB9KS50aGVuKGZ1bmN0aW9uKCl7CiAgICAgIHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7CiAgICB9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIGZ1bmN0aW9uKGV2ZW50KXsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24oa2V5cyl7CiAgICAgIC8vIEFsdGUgQ2FjaGUtVmVyc2lvbmVuIGF1ZnLDpHVtZW4uCiAgICAgIHJldHVybiBQcm9taXNlLmFsbChrZXlzLm1hcChmdW5jdGlvbihrZXkpewogICAgICAgIGlmKGtleS5pbmRleE9mKCJoZXktYW5hLSIpID09PSAwICYmCiAgICAgICAgICAgQ1VSUkVOVF9DQUNIRVMuaW5kZXhPZihrZXkpID09PSAtMSl7CiAgICAgICAgICByZXR1cm4gY2FjaGVzLmRlbGV0ZShrZXkpOwogICAgICAgIH0KICAgICAgICByZXR1cm4gbnVsbDsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbigpewogICAgICByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7CiAgICB9KQogICk7Cn0pOwoKLyogU3RhbGUtd2hpbGUtcmV2YWxpZGF0ZTogc29mb3J0IGF1cyBkZW0gQ2FjaGUgYW50d29ydGVuLCBmcmlzY2hlCiAgIFZlcnNpb24gaW0gSGludGVyZ3J1bmQgbGFkZW4gdW5kIGbDvHIgZGVuIG7DpGNoc3RlbiBTdGFydCBhYmxlZ2VuLgogICBPaG5lIENhY2hlLUVpbnRyYWcgesOkaGx0IGRpZSBOZXR6YW50d29ydDsgc2NobMOkZ3QgYXVjaCBkaWUgZmVobCwKICAga29tbXQgYmVpIGRlciBTZWl0ZSBkaWUgZ2VjYWNodGUgaW5kZXguaHRtbCBhbHMgTm90bmFnZWwuICovCmZ1bmN0aW9uIHN0YWxlV2hpbGVSZXZhbGlkYXRlKGV2ZW50LCBjYWNoZU5hbWUsIGNhY2hlS2V5LCBpbmRleEZhbGxiYWNrKXsKICB2YXIgcmVxdWVzdCA9IGV2ZW50LnJlcXVlc3Q7CiAgdmFyIG5ldHdvcmsgPSBmZXRjaChyZXF1ZXN0KS50aGVuKGZ1bmN0aW9uKHJlc3BvbnNlKXsKICAgIGlmKHJlc3BvbnNlICYmIChyZXNwb25zZS5vayB8fCByZXNwb25zZS50eXBlID09PSAib3BhcXVlIikpewogICAgICByZXR1cm4gY2FjaGVzLm9wZW4oY2FjaGVOYW1lKS50aGVuKGZ1bmN0aW9uKGNhY2hlKXsKICAgICAgICByZXR1cm4gY2FjaGUucHV0KGNhY2hlS2V5LCByZXNwb25zZS5jbG9uZSgpKTsKICAgICAgfSkudGhlbihmdW5jdGlvbigpeyByZXR1cm4gcmVzcG9uc2U7IH0sCiAgICAgICAgICAgICAgZnVuY3Rpb24oKXsgcmV0dXJuIHJlc3BvbnNlOyB9KTsKICAgIH0KICAgIHJldHVybiByZXNwb25zZTsKICB9KTsKICBldmVudC53YWl0VW50aWwobmV0d29yay50aGVuKGZ1bmN0aW9uKCl7fSwgZnVuY3Rpb24oKXt9KSk7CiAgZXZlbnQucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMub3BlbihjYWNoZU5hbWUpLnRoZW4oZnVuY3Rpb24oY2FjaGUpewogICAgICByZXR1cm4gY2FjaGUubWF0Y2goY2FjaGVLZXkpOwogICAgfSkudGhlbihmdW5jdGlvbihjYWNoZWQpewogICAgICBpZihjYWNoZWQpIHJldHVybiBjYWNoZWQ7CiAgICAgIHJldHVybiBuZXR3b3JrLmNhdGNoKGZ1bmN0aW9uKCl7CiAgICAgICAgaWYoIWluZGV4RmFsbGJhY2spIHRocm93IG5ldyBFcnJvcigib2ZmbGluZSIpOwogICAgICAgIHJldHVybiBjYWNoZXMubWF0Y2goSU5ERVhfVVJMKS50aGVuKGZ1bmN0aW9uKGZhbGxiYWNrKXsKICAgICAgICAgIHJldHVybiBmYWxsYmFjayB8fCBuZXcgUmVzcG9uc2UoCiAgICAgICAgICAgICJPZmZsaW5lIOKAkyBiaXR0ZSBrdXJ6IE5ldHogc3VjaGVuLCBBbmEuIiwKICAgICAgICAgICAge3N0YXR1czogNTAzLCBoZWFkZXJzOiB7IkNvbnRlbnQtVHlwZSI6ICJ0ZXh0L3BsYWluOyBjaGFyc2V0PXV0Zi04In19KTsKICAgICAgICB9KTsKICAgICAgfSk7CiAgICB9KQogICk7Cn0KCi8qIENhY2hlLWZpcnN0IG9obmUgSGludGVyZ3J1bmQtVXBkYXRlIChTY2hyaWZ0ZGF0ZWllbiDDpG5kZXJuIHNpY2ggbmllKS4gKi8KZnVuY3Rpb24gY2FjaGVGaXJzdChldmVudCwgY2FjaGVOYW1lKXsKICB2YXIgcmVxdWVzdCA9IGV2ZW50LnJlcXVlc3Q7CiAgZXZlbnQucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMub3BlbihjYWNoZU5hbWUpLnRoZW4oZnVuY3Rpb24oY2FjaGUpewogICAgICByZXR1cm4gY2FjaGUubWF0Y2gocmVxdWVzdCkudGhlbihmdW5jdGlvbihjYWNoZWQpewogICAgICAgIGlmKGNhY2hlZCkgcmV0dXJuIGNhY2hlZDsKICAgICAgICByZXR1cm4gZmV0Y2gocmVxdWVzdCkudGhlbihmdW5jdGlvbihyZXNwb25zZSl7CiAgICAgICAgICBpZihyZXNwb25zZSAmJiAocmVzcG9uc2Uub2sgfHwgcmVzcG9uc2UudHlwZSA9PT0gIm9wYXF1ZSIpKXsKICAgICAgICAgICAgY2FjaGUucHV0KHJlcXVlc3QsIHJlc3BvbnNlLmNsb25lKCkpOwogICAgICAgICAgfQogICAgICAgICAgcmV0dXJuIHJlc3BvbnNlOwogICAgICAgIH0pOwogICAgICB9KTsKICAgIH0pCiAgKTsKfQoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJmZXRjaCIsIGZ1bmN0aW9uKGV2ZW50KXsKICB2YXIgcmVxdWVzdCA9IGV2ZW50LnJlcXVlc3Q7CiAgaWYocmVxdWVzdC5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgdmFyIHVybDsKICB0cnl7IHVybCA9IG5ldyBVUkwocmVxdWVzdC51cmwpOyB9Y2F0Y2goZSl7IHJldHVybjsgfQoKICBpZihORVRXT1JLX09OTFlfSE9TVFMuaW5kZXhPZih1cmwuaG9zdG5hbWUpICE9PSAtMSkgcmV0dXJuOwoKICAvLyBTY2hyaWZ0ZW46IENTUyBzdGFsZS13aGlsZS1yZXZhbGlkYXRlLCBEYXRlaWVuIGNhY2hlLWZpcnN0LgogIGlmKHVybC5ob3N0bmFtZSA9PT0gImZvbnRzLmdvb2dsZWFwaXMuY29tIil7CiAgICBzdGFsZVdoaWxlUmV2YWxpZGF0ZShldmVudCwgUlVOVElNRV9DQUNIRSwgcmVxdWVzdCwgZmFsc2UpOwogICAgcmV0dXJuOwogIH0KICBpZih1cmwuaG9zdG5hbWUgPT09ICJmb250cy5nc3RhdGljLmNvbSIpewogICAgY2FjaGVGaXJzdChldmVudCwgUlVOVElNRV9DQUNIRSk7CiAgICByZXR1cm47CiAgfQoKICBpZih1cmwub3JpZ2luICE9PSBzZWxmLmxvY2F0aW9uLm9yaWdpbikgcmV0dXJuOwogIGlmKC9cL3N3XC5qcyQvLnRlc3QodXJsLnBhdGhuYW1lKSkgcmV0dXJuOwoKICB2YXIgaXNQYWdlID0gcmVxdWVzdC5tb2RlID09PSAibmF2aWdhdGUiIHx8CiAgICAocmVxdWVzdC5oZWFkZXJzLmdldCgiYWNjZXB0IikgfHwgIiIpLmluZGV4T2YoInRleHQvaHRtbCIpICE9PSAtMTsKICBpZihpc1BhZ2UpewogICAgLy8gRGllIFNlaXRlIHNlbGJzdDogc29mb3J0aWdlciBTdGFydCBhdXMgZGVtIENhY2hlLCBuZXVlIFZlcnNpb24KICAgIC8vIHdpcmQgaW0gSGludGVyZ3J1bmQgZ2VsYWRlbiB1bmQgaXN0IGJlaW0gbsOkY2hzdGVuIFN0YXJ0IGFrdGl2LgogICAgc3RhbGVXaGlsZVJldmFsaWRhdGUoZXZlbnQsIFNIRUxMX0NBQ0hFLCBJTkRFWF9VUkwsIHRydWUpOwogICAgcmV0dXJuOwogIH0KICAvLyBJY29ucywgUG9sYXJvaWQsIE1hbmlmZXN0OiBjYWNoZS1maXJzdCBtaXQgSGludGVyZ3J1bmQtVXBkYXRlLgogIHN0YWxlV2hpbGVSZXZhbGlkYXRlKGV2ZW50LCBTSEVMTF9DQUNIRSwgcmVxdWVzdCwgZmFsc2UpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigibm90aWZpY2F0aW9uY2xpY2siLCBmdW5jdGlvbihldmVudCl7CiAgZXZlbnQubm90aWZpY2F0aW9uLmNsb3NlKCk7CiAgdmFyIHRhcmdldCA9IChldmVudC5ub3RpZmljYXRpb24uZGF0YSAmJiBldmVudC5ub3RpZmljYXRpb24uZGF0YS51cmwpIHx8CiAgICBzZWxmLnJlZ2lzdHJhdGlvbi5zY29wZTsKICBldmVudC53YWl0VW50aWwoCiAgICBzZWxmLmNsaWVudHMubWF0Y2hBbGwoe3R5cGU6ICJ3aW5kb3ciLCBpbmNsdWRlVW5jb250cm9sbGVkOiB0cnVlfSkKICAgICAgLnRoZW4oZnVuY3Rpb24oY2xpZW50TGlzdCl7CiAgICAgICAgZm9yKHZhciBpID0gMDsgaSA8IGNsaWVudExpc3QubGVuZ3RoOyBpKyspewogICAgICAgICAgdmFyIGNsaWVudCA9IGNsaWVudExpc3RbaV07CiAgICAgICAgICBpZigiZm9jdXMiIGluIGNsaWVudCl7CiAgICAgICAgICAgIGlmKGNsaWVudC51cmwgIT09IHRhcmdldCAmJiAibmF2aWdhdGUiIGluIGNsaWVudCl7CiAgICAgICAgICAgICAgcmV0dXJuIGNsaWVudC5uYXZpZ2F0ZSh0YXJnZXQpLnRoZW4oZnVuY3Rpb24oYyl7CiAgICAgICAgICAgICAgICByZXR1cm4gKGMgfHwgY2xpZW50KS5mb2N1cygpOwogICAgICAgICAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uKCl7IHJldHVybiBjbGllbnQuZm9jdXMoKTsgfSk7CiAgICAgICAgICAgIH0KICAgICAgICAgICAgcmV0dXJuIGNsaWVudC5mb2N1cygpOwogICAgICAgICAgfQogICAgICAgIH0KICAgICAgICBpZihzZWxmLmNsaWVudHMub3BlbldpbmRvdyl7CiAgICAgICAgICByZXR1cm4gc2VsZi5jbGllbnRzLm9wZW5XaW5kb3codGFyZ2V0KTsKICAgICAgICB9CiAgICAgIH0pCiAgKTsKfSk7Cg==";
     }
     return "sw.js";
   }
@@ -2593,11 +2943,17 @@
   function updateDetailStand(){
     var el = document.getElementById("detailStand");
     if(!el) return;
-    el.classList.toggle("plan", !liveMode);
+    el.classList.toggle("plan", !liveMode && !offlineMode);
+    el.classList.toggle("offline", offlineMode);
     el.innerHTML = '<span class="live-dot" aria-hidden="true"></span>' +
-      t("standText",{kind:liveMode ? t("standLive") : t("standPlan"),
+      t("standText",{
+        kind:offlineMode ? t("standOffline")
+          : liveMode ? t("standLive")
+          : cachedMode ? t("standCache") : t("standPlan"),
         time:fmtTime(lastStandAt || new Date()),
-        extra:liveMode ? t("standAuto") : t("standReload")});
+        extra:offlineMode ? t("standOfflineExtra")
+          : liveMode ? t("standAuto") : t("standReload")});
+    updateOfflineUi();
   }
   function cleanTrack(trk){ return String(trk || "").replace(/^Gl\.?\s*/i,""); }
   function describeChange(prev, next){
@@ -2841,12 +3197,17 @@
       if(seq !== searchSeq || dir !== direction) return;
       if(!list.length) return; // letzten Stand behalten
       liveMode = true;
+      cachedMode = false;
       lastStandAt = new Date();
+      setOffline(false);
       applyFresh(list);
+      saveOfflineCache();
     }).catch(function(){
       // Kein Fehlerbanner beim Auto-Update: letzten Stand behalten,
       // „Stand HH:MM“ bleibt sichtbar, nächster Versuch in 60 Sekunden.
+      // Ohne Netz wird der Stand als Offline gekennzeichnet.
       if(seq === searchSeq && dir === direction){
+        if(!navigator.onLine) setOffline(true);
         setStatus();
         if(selected) updateDetailStand();
       }
@@ -2875,6 +3236,7 @@
     var it = itineraries.filter(function(i){ return i.id===id; })[0];
     if(!it) return;
     selected = it;
+    saveOfflineCache(); // gewählte Verbindung für Offline/Neustart merken
     hideDelayBanner();
     lastTransferSig = null;
     document.getElementById("dFrom").textContent = fromName(direction);
@@ -2905,6 +3267,7 @@
   }
   function closeDetail(){
     selected = null;
+    saveOfflineCache(); // Auswahl aufgehoben: auch offline nicht wieder öffnen
     hideDelayBanner();
     lastTransferSig = null;
     if(countTimer){ clearInterval(countTimer); countTimer = null; }
@@ -3077,7 +3440,7 @@
     document.getElementById("sub").textContent = texts.sub;
     document.getElementById("foot").innerHTML = texts.foot;
   }
-  function setDirection(dir){
+  function setDirection(dir, skipSearch){
     if(dir===direction) return;
     direction = dir;
     document.getElementById("rFrom").textContent = fromName(dir);
@@ -3098,10 +3461,72 @@
     });
     document.getElementById("miniTitle").textContent = dir==="rueck"
       ? "Leverkusen-Opladen → Rheine" : "Rheine → Leverkusen-Opladen";
-    search();
+    if(!skipSearch) search();
   }
   document.getElementById("btnHin").addEventListener("click", function(){ setDirection("hin"); });
   document.getElementById("btnRueck").addEventListener("click", function(){ setDirection("rueck"); });
+
+  /* ---------- Volunteer-Countdown bis 1.3.2027 (Liquid Glass) ----------
+     Ziel: 1. März 2027, 00:00 Uhr Europe/Berlin. Überschrift und
+     Endzustand wählen zufällig aus dem Pool der gewählten Sprache,
+     wie die übrigen kleinen Texte der App. */
+  var VC_LABELS = {
+    de:["Update zur Freiwilligenarbeit kommt in …",
+        "Freiwilligenarbeit-Update kommt in …",
+        "Neues zur Freiwilligenarbeit gibt es in …",
+        "Das nächste Update zur Freiwilligenarbeit kommt in …"],
+    en:["Volunteer work update coming in …",
+        "Volunteer work news coming in …",
+        "Your volunteer work update arrives in …",
+        "Next volunteer work update in …"],
+    es:["Actualización del voluntariado en …",
+        "Novedades del voluntariado en …",
+        "La próxima actualización del voluntariado llega en …",
+        "Actualización de tu voluntariado en …"]
+  };
+  var VC_DONE = {
+    de:["Es ist so weit, Ana.",
+        "Der Tag ist da, Ana.",
+        "Es ist so weit – ich liebe dich."],
+    en:["It's time, Ana.",
+        "The day is here, Ana.",
+        "It's finally time – I love you."],
+    es:["Llegó el momento, Ana.",
+        "Ya es el día, Ana.",
+        "Por fin llegó – te amo."]
+  };
+  var vcLabelVariant = null, vcDoneVariant = null;
+  function setVcNum(id, value){
+    var el = document.getElementById(id);
+    if(!el || el.textContent === value) return;
+    el.textContent = value;
+    el.classList.remove("tick");
+    void el.offsetWidth; // Animation neu starten
+    el.classList.add("tick");
+  }
+  function updateVolunteerCountdown(reroll){
+    var box = document.getElementById("volunteerCountdown");
+    if(!box) return;
+    if(reroll || !vcLabelVariant){
+      vcLabelVariant = pickVariant(VC_LABELS);
+      vcDoneVariant = pickVariant(VC_DONE);
+    }
+    box.setAttribute("aria-label", t("vcAria"));
+    var diff = berlinToDate(2027,3,1,0,0).getTime() - Date.now();
+    var done = diff <= 0;
+    if(done) diff = 0;
+    box.classList.toggle("is-done", done);
+    document.getElementById("vcLabel").textContent =
+      done ? vcDoneVariant : vcLabelVariant;
+    var totalSec = Math.floor(diff/1000);
+    var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+    setVcNum("vcDays", String(Math.floor(totalSec/86400)));
+    setVcNum("vcHours", pad(Math.floor(totalSec%86400/3600)));
+    setVcNum("vcMinutes", pad(Math.floor(totalSec%3600/60)));
+    setVcNum("vcSeconds", pad(totalSec%60));
+  }
+  updateVolunteerCountdown(true);
+  setInterval(function(){ updateVolunteerCountdown(false); }, 1000);
 
   /* ---------- Sprachwechsel (Liquid-Glass-Umschalter) ---------- */
   var updateInstallText = null;
@@ -3141,9 +3566,11 @@
     document.getElementById("miniSvg").setAttribute("aria-label", t("miniAria"));
     document.getElementById("egg").textContent = t("egg");
     document.getElementById("detailEgg").textContent = t("egg");
+    updateVolunteerCountdown(true); // neue Zufalls-Variante in der neuen Sprache
     applyDirectionTexts(direction);
     notifyActiveTitle = null; // neuer Zufalls-Titel in der neuen Sprache
     updateNotificationUi();
+    updateOfflineUi(); // Offline-Hinweis in der neuen Sprache
     if(updateInstallText) updateInstallText();
     if(itineraries.length){
       render();
@@ -3221,15 +3648,32 @@
     if(!document.hidden && autoStale(55000)) autoRefresh();
     if(document.hidden) checkTimeNotifications();
   });
-  if(notificationPermission() === "granted") registerServiceWorker();
+  // Service Worker immer registrieren: Er cacht die App-Shell für
+  // Offline-Modus und schnelleren Start und zeigt Benachrichtigungen.
+  registerServiceWorker();
   updateNotificationUi();
   if(navigator.permissions && navigator.permissions.query){
     navigator.permissions.query({name:"notifications"}).then(function(result){
       result.onchange = updateNotificationUi;
     }).catch(function(){});
   }
+  // Netz weg: letzter Stand bleibt stehen, klar als Offline markiert.
+  window.addEventListener("offline", function(){
+    setOffline(true);
+    setStatus();
+    if(selected) updateDetailStand();
+  });
+  // Netz zurück: Hinweis weg, sofort frische Daten laden.
   window.addEventListener("online", function(){
-    if(autoStale(15000)) autoRefresh();
+    setOffline(false);
+    setStatus();
+    if(selected) updateDetailStand();
+    registerServiceWorker().then(function(reg){
+      if(reg && reg.update) reg.update().catch(function(){});
+    });
+    if(loading) search();       // hängende Suche abbrechen und neu laden
+    else if(requestedAt) autoRefresh();
+    else search();
   });
 
   // Keep the countdown honest while the page stays open.
@@ -3289,7 +3733,54 @@
   if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){
     document.querySelectorAll("animateMotion").forEach(function(a){ a.remove(); });
   }
+  // Gewählte Verbindung nach einem Neustart wieder öffnen, wenn Ana
+  // offline ist oder schon im Zug sitzt. Online und vor der Abfahrt
+  // startet die App normal mit der Liste (letzter Stand sofort sichtbar,
+  // Live-Daten ersetzen ihn gleich danach).
+  function restoreSavedSelection(){
+    var now = Date.now();
+    var candidates = ["hin","rueck"].map(function(dir){
+      return loadOfflineCache(dir);
+    }).filter(function(c){
+      return c && c.selected &&
+        c.selected.arr.getTime() >= now-30*60000 &&  // nicht längst angekommen
+        c.selected.dep.getTime() <= now+18*3600000;  // Abfahrt nicht weit weg
+    });
+    if(!candidates.length) return;
+    // Fahrt, in der Ana gerade sitzt, gewinnt; sonst der neueste Stand.
+    candidates.sort(function(a,b){
+      var aRoute = a.selected.dep.getTime() <= now && now <= a.selected.arr.getTime();
+      var bRoute = b.selected.dep.getTime() <= now && now <= b.selected.arr.getTime();
+      if(aRoute !== bRoute) return aRoute ? -1 : 1;
+      return b.savedAt - a.savedAt;
+    });
+    var cache = candidates[0];
+    var sel = cache.selected;
+    var enRoute = sel.dep.getTime() <= now && now <= sel.arr.getTime();
+    if(!enRoute && navigator.onLine) return;
+    if(cache.direction!==direction) setDirection(cache.direction, true);
+    requestedAt = cache.requestedAt || new Date();
+    lastStandAt = cache.savedAt;
+    cachedMode = true;
+    liveMode = false;
+    itineraries = cache.itineraries.filter(function(i){
+      return i.dep.getTime() >= now-20*60000;
+    });
+    if(!itineraries.some(function(i){ return i.id===sel.id; })){
+      itineraries.push(sel);
+    }
+    itineraries.sort(function(a,b){ return a.dep-b.dep; });
+    if(cache.bestId && itineraries.some(function(i){ return i.id===cache.bestId; })){
+      bestId = cache.bestId;
+    } else {
+      pickBest(itineraries);
+    }
+    render();
+    setStatus();
+    openDetail(sel.id);
+  }
   applyLanguage(lang);
+  restoreSavedSelection();
   search();
 })();
 </script>
