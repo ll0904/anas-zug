@@ -18,7 +18,7 @@
      nichts schicken. Ein Klick bringt die App wieder nach vorne. */
 "use strict";
 
-var CACHE_VERSION = "v2";
+var CACHE_VERSION = "v3";
 var SHELL_CACHE = "hey-ana-shell-" + CACHE_VERSION;
 var RUNTIME_CACHE = "hey-ana-runtime-" + CACHE_VERSION;
 var CURRENT_CACHES = [SHELL_CACHE, RUNTIME_CACHE];
